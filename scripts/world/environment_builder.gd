@@ -161,23 +161,16 @@ static func build_structures(map_id: String) -> Node3D:
 static func build_environment(map_id: String) -> WorldEnvironment:
 	var config := biome(map_id)
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 1.1
-	environment.fog_enabled = true
-	environment.fog_light_color = config["fog"]
-	environment.fog_density = float(config["fog_density"])
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# Flat-color background and constant ambient light are deliberately used
+	# for the Android Compatibility renderer: no sky shader or Vulkan dependency.
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = config["fog"].lerp(Color(0.30, 0.43, 0.58), 0.28)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.72, 0.76, 0.68)
+	environment.ambient_light_energy = 0.85
+	environment.fog_enabled = false
+	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	environment.glow_enabled = false
-
-	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = config["fog"].lerp(Color(0.18, 0.3, 0.52), 0.55)
-	sky_material.sky_horizon_color = config["fog"]
-	sky_material.ground_bottom_color = config["ground"]
-	sky_material.ground_horizon_color = config["fog"]
-	sky.sky_material = sky_material
-	environment.sky = sky
 
 	var node := WorldEnvironment.new()
 	node.name = "WorldEnvironment"
