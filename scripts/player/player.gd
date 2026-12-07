@@ -41,6 +41,7 @@ var is_scoped: bool = false
 var move_input: Vector2 = Vector2.ZERO
 var alive: bool = true
 var soldier_visual: Node3D
+var _soldier_action_lock: float = 0.0
 var _camera_basis: Basis = Basis.IDENTITY
 var _step_distance: float = 0.0
 
@@ -66,7 +67,9 @@ func _physics_process(delta: float) -> void:
 	_apply_horizontal_motion(delta)
 	_update_footsteps(delta)
 	move_and_slide()
-	_update_soldier_animation()
+	_soldier_action_lock = maxf(0.0, _soldier_action_lock - delta)
+	if _soldier_action_lock <= 0.0:
+		_update_soldier_animation()
 
 
 func _read_movement_input() -> void:
@@ -125,8 +128,10 @@ func _update_soldier_animation() -> void:
 
 
 func play_soldier_action(action: String) -> void:
-	if soldier_visual != null:
-		SoldierModel.play_state(soldier_visual, action)
+	if soldier_visual == null:
+		return
+	_soldier_action_lock = 1.15 if action == "reload" else 0.55
+	SoldierModel.play_state(soldier_visual, action, true)
 
 
 func _apply_gravity(delta: float) -> void:
