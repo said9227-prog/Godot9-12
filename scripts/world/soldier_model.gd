@@ -17,7 +17,6 @@ static func attach(parent: Node3D, instance_name: String = "Soldier") -> Node3D:
 	parent.add_child(visual)
 	var skeleton := _find_skeleton(visual)
 	if skeleton != null:
-		skeleton.name = "Skeleton3D"
 		var bone_name := _find_weapon_bone(skeleton)
 		if not bone_name.is_empty():
 			var socket := BoneAttachment3D.new()
