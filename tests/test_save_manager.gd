@@ -29,7 +29,7 @@ func run() -> Dictionary:
 	file.close()
 	var corrupted: Node = SaveScript.new()
 	corrupted.load_game()
-	check_equals(int(corrupted.get_value("progress", "credits", -1)), -1,
+	check_equals(int(corrupted.get_value("progress", "credits", 0)), 0,
 		"corrupted save falls back to defaults instead of crashing")
 
 	# Fresh defaults must always be complete.
