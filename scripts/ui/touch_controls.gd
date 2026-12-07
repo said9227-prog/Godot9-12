@@ -1,0 +1,127 @@
+extends Control
+## TouchControls — landscape Android HUD input layer.
+## Left: movement joystick. Right half: look drag. Buttons are large (>= 88 px)
+## and laid out around the safe area so nothing overlaps the notch or the system bar.
+
+signal action_pressed(action: String)
+signal action_released(action: String)
+
+const BUTTON_DEFS := [
+	{"action": "fire", "label": "▲", "size": Vector2(132, 132), "anchor": "right_low"},
+	{"action": "scope_toggle", "label": "◎", "size": Vector2(104, 104), "anchor": "right_mid"},
+	{"action": "reload", "label": "⟳", "size": Vector2(96, 96), "anchor": "right_up"},
+	{"action": "crouch", "label": "⌄", "size": Vector2(88, 88), "anchor": "left_up"},
+	{"action": "prone", "label": "≡", "size": Vector2(88, 88), "anchor": "left_up2"},
+	{"action": "sprint", "label": "»", "size": Vector2(88, 88), "anchor": "left_mid"},
+	{"action": "weapon_next", "label": "⇄", "size": Vector2(88, 88), "anchor": "right_top"},
+	{"action": "pause", "label": "II", "size": Vector2(72, 72), "anchor": "top_center"},
+]
+
+var joystick_base: Control
+var joystick_knob: Control
+var _joystick_touch_id: int = -1
+var _look_touch_id: int = -1
+var _joystick_vector: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	_build_joystick()
+	_build_buttons()
+	_apply_safe_area()
+
+
+func _apply_safe_area() -> void:
+	var margin := DisplayServer.get_display_safe_area()
+	if margin.size.x > 0 and margin.size.y > 0:
+		var scale := DisplayServer.screen_get_scale()
+		var offset := Vector2(margin.position) / maxf(scale, 1.0)
+		var inset := Control.new()
+		inset.set_anchors_preset(Control.PRESET_FULL_RECT)
+		inset.offset_left = offset.x
+		inset.offset_top = offset.y
+		add_child(inset)
+
+
+func _build_joystick() -> void:
+	joystick_base = _make_panel(Vector2(200, 200))
+	joystick_base.position = Vector2(64, size.y - 300)
+	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(joystick_base)
+	joystick_knob = _make_panel(Vector2(88, 88))
+	joystick_knob.position = joystick_base.position + Vector2(56, 56)
+	joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(joystick_knob)
+
+
+func _build_buttons() -> void:
+	for def in BUTTON_DEFS:
+		var button := Button.new()
+		button.text = String(def["label"])
+		button.custom_minimum_size = def["size"]
+		button.size = def["size"]
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 30)
+		button.modulate = Color(1, 1, 1, 0.82)
+		match String(def["anchor"]):
+			"right_low": button.position = Vector2(size.x - 190, size.y - 190)
+			"right_mid": button.position = Vector2(size.x - 210, size.y - 330)
+			"right_up": button.position = Vector2(size.x - 210, size.y - 470)
+			"right_top": button.position = Vector2(size.x - 130, 24)
+			"left_up": button.position = Vector2(320, size.y - 190)
+			"left_up2": button.position = Vector2(430, size.y - 190)
+			"left_mid": button.position = Vector2(320, size.y - 310)
+			"top_center": button.position = Vector2(size.x * 0.5 - 36, 20)
+		var action := String(def["action"])
+		button.button_down.connect(func(): _on_button(action, true))
+		button.button_up.connect(func(): _on_button(action, false))
+		add_child(button)
+
+
+func _on_button(action: String, pressed: bool) -> void:
+	if action == "weapon_next":
+		if pressed:
+			action_pressed.emit(action)
+		return
+	if pressed:
+		MobileInput.press(action, true)
+		action_pressed.emit(action)
+	else:
+		MobileInput.press(action, false)
+		action_released.emit(action)
+
+
+func _make_panel(panel_size: Vector2) -> Control:
+	var panel := Panel.new()
+	panel.size = panel_size
+	panel.modulate = Color(1, 1, 1, 0.18)
+	return panel
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if event.position.x < size.x * 0.42 and event.position.y > size.y * 0.35 and _joystick_touch_id == -1:
+				_joystick_touch_id = event.index
+				joystick_base.position = event.position - Vector2(100, 100)
+				joystick_knob.position = event.position - Vector2(44, 44)
+			elif event.position.x > size.x * 0.5 and _look_touch_id == -1:
+				_look_touch_id = event.index
+		else:
+			if event.index == _joystick_touch_id:
+				_joystick_touch_id = -1
+				_joystick_vector = Vector2.ZERO
+				MobileInput.set_move(Vector2.ZERO)
+			elif event.index == _look_touch_id:
+				_look_touch_id = -1
+	elif event is InputEventScreenDrag:
+		if event.index == _joystick_touch_id:
+			var delta := (event.position - (joystick_base.position + Vector2(100, 100))).limit_length(100.0)
+			_joystick_vector = delta / 100.0
+			joystick_knob.position = joystick_base.position + Vector2(100, 100) + delta - Vector2(44, 44)
+			MobileInput.set_move(_joystick_vector)
+		elif event.index == _look_touch_id:
+			MobileInput.add_look(event.relative * MobileInput.sensitivity)

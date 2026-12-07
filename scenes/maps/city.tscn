@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map_loader.gd" id="1"]
+
+[node name="CityMap" type="Node3D"]
+script = ExtResource("1")
+map_id = "city"
+enemy_count = 10
+spawn_position = Vector3(0, 4, 85)
+extraction_position = Vector3(0, 4, -95)

@@ -1,0 +1,28 @@
+{
+  "enemy_types": {
+    "rifleman": {
+      "health": 100, "armor": 10, "walk_speed": 2.4, "run_speed": 5.2,
+      "view_distance": 70.0, "fov_degrees": 110.0, "hearing_radius": 28.0,
+      "accuracy": 0.55, "fire_rate": 1.6, "damage": 12, "reaction_time": 0.65,
+      "burst_size": 3, "alert_cooldown": 12.0, "update_interval": 0.2
+    },
+    "scout": {
+      "health": 75, "armor": 0, "walk_speed": 3.2, "run_speed": 7.0,
+      "view_distance": 95.0, "fov_degrees": 130.0, "hearing_radius": 40.0,
+      "accuracy": 0.42, "fire_rate": 2.4, "damage": 8, "reaction_time": 0.45,
+      "burst_size": 2, "alert_cooldown": 9.0, "update_interval": 0.12
+    },
+    "gunner": {
+      "health": 160, "armor": 35, "walk_speed": 1.9, "run_speed": 4.1,
+      "view_distance": 55.0, "fov_degrees": 95.0, "hearing_radius": 22.0,
+      "accuracy": 0.68, "fire_rate": 0.9, "damage": 22, "reaction_time": 0.9,
+      "burst_size": 5, "alert_cooldown": 18.0, "update_interval": 0.25
+    }
+  },
+  "global": {
+    "max_active_enemies": 12,
+    "corpse_fade_seconds": 45.0,
+    "investigate_radius": 18.0,
+    "search_time_seconds": 20.0
+  }
+}

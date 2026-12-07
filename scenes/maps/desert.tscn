@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/map_loader.gd" id="1"]
+
+[node name="DesertMap" type="Node3D"]
+script = ExtResource("1")
+map_id = "desert"
+enemy_count = 8
+spawn_position = Vector3(20, 3, 80)
+extraction_position = Vector3(-30, 3, -90)

@@ -1,0 +1,58 @@
+{
+  "weapons": {
+    "m24": {
+      "id": "m24", "name_ar": "إم 24", "name_en": "M24 SWS", "class": "sniper_bolt",
+      "damage": 88, "headshot_multiplier": 2.4, "fire_rate": 0.9, "mag_size": 5,
+      "reserve_ammo": 40, "reload_time": 3.1, "recoil_vertical": 3.2, "recoil_horizontal": 0.7,
+      "spread_hip": 2.2, "spread_aim": 0.02, "muzzle_velocity": 790.0, "weight": 5.4,
+      "zoom_levels": [4, 8, 12], "auto": false, "sfx": "shot_m24", "unlock_cost": 0,
+      "description_ar": "بندقية قناص قياسية، دقيقة ومتوازنة لمسافات المتوسطة والبعيدة.",
+      "description_en": "Standard issue sniper rifle. Accurate and balanced at medium to long range."
+    },
+    "awm": {
+      "id": "awm", "name_ar": "إيه دبليو إم", "name_en": "AWM", "class": "sniper_bolt",
+      "damage": 132, "headshot_multiplier": 2.6, "fire_rate": 0.72, "mag_size": 5,
+      "reserve_ammo": 30, "reload_time": 3.6, "recoil_vertical": 4.4, "recoil_horizontal": 0.9,
+      "spread_hip": 2.6, "spread_aim": 0.012, "muzzle_velocity": 936.0, "weight": 6.5,
+      "zoom_levels": [6, 10, 14], "auto": false, "sfx": "shot_m24", "unlock_cost": 4500,
+      "description_ar": "بندقية قنص بعيدة المدى بقوة توقف عالية.",
+      "description_en": "Long range magnum sniper rifle with high stopping power."
+    },
+    "m40": {
+      "id": "m40", "name_ar": "إم 40", "name_en": "M40A5", "class": "sniper_bolt",
+      "damage": 96, "headshot_multiplier": 2.5, "fire_rate": 1.0, "mag_size": 10,
+      "reserve_ammo": 50, "reload_time": 2.9, "recoil_vertical": 3.0, "recoil_horizontal": 0.6,
+      "spread_hip": 2.0, "spread_aim": 0.018, "muzzle_velocity": 777.0, "weight": 5.1,
+      "zoom_levels": [4, 8, 12], "auto": false, "sfx": "shot_m24", "unlock_cost": 1500,
+      "description_ar": "بندقية قنص بحرية خفيفة مع مخزن أكبر.",
+      "description_en": "Lightweight marine sniper rifle with a larger magazine."
+    },
+    "svd": {
+      "id": "svd", "name_ar": "إس في دي دراغونوف", "name_en": "SVD Dragunov", "class": "marksman_semi",
+      "damage": 74, "headshot_multiplier": 2.1, "fire_rate": 2.2, "mag_size": 10,
+      "reserve_ammo": 60, "reload_time": 2.6, "recoil_vertical": 2.6, "recoil_horizontal": 1.1,
+      "spread_hip": 2.4, "spread_aim": 0.03, "muzzle_velocity": 800.0, "weight": 4.3,
+      "zoom_levels": [4, 8], "auto": false, "sfx": "shot_m24", "unlock_cost": 2500,
+      "description_ar": "بندقية رامي محدد نصف آلية، سريعة الإطلاق.",
+      "description_en": "Semi-automatic designated marksman rifle with a fast rate of fire."
+    },
+    "barrett": {
+      "id": "barrett", "name_ar": "باريت إم 82", "name_en": "Barrett M82", "class": "anti_materiel_semi",
+      "damage": 185, "headshot_multiplier": 2.0, "fire_rate": 1.1, "mag_size": 10,
+      "reserve_ammo": 30, "reload_time": 4.4, "recoil_vertical": 6.5, "recoil_horizontal": 1.8,
+      "spread_hip": 3.4, "spread_aim": 0.045, "muzzle_velocity": 853.0, "weight": 14.0,
+      "zoom_levels": [4, 8, 12], "auto": false, "sfx": "shot_barrett", "unlock_cost": 6000,
+      "description_ar": "بندقية مضادة للعتاد عيار 12.9 ملم.",
+      "description_en": ".50 calibre anti-materiel rifle."
+    },
+    "pistol": {
+      "id": "pistol", "name_ar": "مسدس تكتيكي", "name_en": "Tactical Pistol", "class": "sidearm_semi",
+      "damage": 32, "headshot_multiplier": 1.8, "fire_rate": 4.0, "mag_size": 15,
+      "reserve_ammo": 90, "reload_time": 1.6, "recoil_vertical": 1.4, "recoil_horizontal": 0.8,
+      "spread_hip": 1.6, "spread_aim": 0.35, "muzzle_velocity": 360.0, "weight": 1.1,
+      "zoom_levels": [1], "auto": false, "sfx": "shot_m24", "unlock_cost": 0,
+      "description_ar": "سلاح احتياطي للمسافات القريبة.",
+      "description_en": "Sidearm for close encounters."
+    }
+  }
+}

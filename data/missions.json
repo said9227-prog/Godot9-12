@@ -1,0 +1,58 @@
+{
+  "missions": {
+    "recon_ridge": {
+      "order": 1,
+      "title_ar": "استطلاع المرصد الشمالي",
+      "title_en": "Northern Ridge Recon",
+      "map": "forest",
+      "type": "reconnaissance",
+      "difficulty": 1,
+      "reward_credits": 800,
+      "time_limit": 600,
+      "briefing_ar": "تسلّق المرصد الشمالي وحدّد مواقع العدو الثلاثة حول الوادي دون أن تُكتشف. لا تُطلق النار إلا عند الضرورة.",
+      "briefing_en": "Climb the northern ridge and identify the three enemy positions around the valley without being detected. Fire only if necessary.",
+      "objectives": [
+        {"id": "reach_observation", "type": "reach_zone", "count": 1, "text_ar": "الوصول إلى نقطة المراقبة", "text_en": "Reach the observation point"},
+        {"id": "identify_targets", "type": "identify", "count": 3, "text_ar": "تحديد مواقع العدو (3)", "text_en": "Identify enemy positions (3)"},
+        {"id": "remain_undetected", "type": "stealth", "count": 1, "text_ar": "البقاء دون كشف", "text_en": "Remain undetected"}
+      ],
+      "fail_conditions": ["detected", "player_dead", "timeout"]
+    },
+    "rescue_captain": {
+      "order": 2,
+      "title_ar": "إنقاذ القبطان",
+      "title_en": "Rescue the Captain",
+      "map": "city",
+      "type": "rescue",
+      "difficulty": 2,
+      "reward_credits": 1400,
+      "time_limit": 720,
+      "briefing_ar": "ضابط أسير داخل المبنى المهجور رقم 4. أخلِّ طريق الإخلاء بتصفية الحراس، ثم فعّل نقطة الاستخراج.",
+      "briefing_en": "An officer is held in abandoned building 4. Clear the extraction route by neutralising the guards, then activate the extraction point.",
+      "objectives": [
+        {"id": "clear_route", "type": "eliminate", "count": 6, "text_ar": "تأمين طريق الإخلاء (6)", "text_en": "Clear the extraction route (6)"},
+        {"id": "free_captain", "type": "interact", "count": 1, "text_ar": "تحرير القبطان", "text_en": "Free the captain"},
+        {"id": "escort_extract", "type": "extract", "count": 1, "text_ar": "الوصول إلى نقطة الاستخراج", "text_en": "Reach the extraction point"}
+      ],
+      "fail_conditions": ["captain_dead", "player_dead", "timeout"]
+    },
+    "extraction_port": {
+      "order": 3,
+      "title_ar": "الاستخراج من الميناء",
+      "title_en": "Port Extraction",
+      "map": "port",
+      "type": "extraction",
+      "difficulty": 3,
+      "reward_credits": 2200,
+      "time_limit": 900,
+      "briefing_ar": "استعد للإطلاق من فوق المستودعات، ثم اختر لحظة التحرك نحو الرصيف 7 وسط دورية مسلحة. الاستخراج عند المنارة.",
+      "briefing_en": "Set up over the warehouses, then time your move to pier 7 through an armed patrol. Extract at the lighthouse.",
+      "objectives": [
+        {"id": "disable_alarm", "type": "sabotage", "count": 1, "text_ar": "تعطيل نظام الإنذار", "text_en": "Disable the alarm system"},
+        {"id": "eliminate_patrol", "type": "eliminate", "count": 8, "text_ar": "إنهاء الدورية (8)", "text_en": "Neutralise the patrol (8)"},
+        {"id": "reach_lighthouse", "type": "extract", "count": 1, "text_ar": "الاستخراج عند المنارة", "text_en": "Extract at the lighthouse"}
+      ],
+      "fail_conditions": ["alarm_triggered", "player_dead", "timeout"]
+    }
+  }
+}
