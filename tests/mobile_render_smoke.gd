@@ -49,10 +49,10 @@ func _ready() -> void:
 	for animation_name in anim.get_animation_list():
 		animation_names.append(animation_name)
 	for library_name in anim.get_animation_library_list():
-		var library := anim.get_animation_library(library_name)
+		var library: AnimationLibrary = anim.get_animation_library(library_name)
 		if library != null:
 			for animation_name in library.get_animation_list():
-				animation_names.append(str(library_name) + "/" + animation_name)
+				animation_names.append(str(library_name) + "/" + str(animation_name))
 	print("SOLDIER_ANIMATION_DIAGNOSTIC: scene=", visual.scene_file_path, " libraries=", anim.get_animation_library_list(), " clips=", animation_names.size(), " names=", animation_names)
 	if animation_names.is_empty():
 		push_error("MOBILE_RENDER_SMOKE_FAIL: imported soldier has no animation clips")
