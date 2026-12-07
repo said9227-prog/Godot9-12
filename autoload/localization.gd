@@ -31,7 +31,6 @@ func set_language(lang: String) -> void:
 	language = lang
 	SettingsManager.language = lang
 	var is_rtl := lang == "ar"
-	get_tree().root.text_direction = Control.TEXT_DIRECTION_RTL if is_rtl else Control.TEXT_DIRECTION_LTR
 	get_tree().root.layout_direction = Control.LAYOUT_DIRECTION_RTL if is_rtl else Control.LAYOUT_DIRECTION_LTR
 	TranslationServer.set_locale(lang)
 
