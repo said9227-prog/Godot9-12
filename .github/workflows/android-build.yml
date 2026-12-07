@@ -17,6 +17,7 @@ on:
       - "**.tscn"
       - "**.tres"
       - "**.json"
+      - "assets/**"
       - "project.godot"
       - "export_presets.cfg"
       - ".github/workflows/android-build.yml"
@@ -53,6 +54,29 @@ jobs:
           test "$MAGIC" = "glTF" || { echo "::error::Invalid GLB header"; exit 1; }
           sha256sum "$MODEL_DIR/soldier.glb" | tee "$PROJECT_DIR/model-asset.log"
           echo "Pinned CC0 character asset validated ($MODEL_SIZE bytes)."
+
+      - name: Download curated CC0 game models
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL_DIR="$PROJECT_DIR/assets/models"
+          mkdir -p "$MODEL_DIR"
+          BASE="https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/1009454e3be1490de7e25a14191a3f3248b06a6d"
+          download_model() {
+            local source="$1" target="$2"
+            curl -fL --retry 5 --retry-all-errors --connect-timeout 20 --max-time 120 "$BASE/$source" -o "$MODEL_DIR/$target"
+            test "$(head -c 4 "$MODEL_DIR/$target")" = "glTF"
+            test "$(wc -c < "$MODEL_DIR/$target")" -gt 10000
+          }
+          download_model assets/weapons/k-weapon-sniper.glb sniper.glb
+          download_model assets/weapons/k-weapon-pistol.glb pistol.glb
+          download_model assets/nature/k-mini-forest-tree-high.glb tree.glb
+          download_model assets/nature/k-mini-forest-rocks-low.glb rocks.glb
+          download_model assets/buildings/k-city-commercial-building-a.glb building.glb
+          download_model assets/vehicles/k-car-truck.glb truck.glb
+          curl -fL --retry 5 --retry-all-errors "$BASE/LICENSE" -o "$MODEL_DIR/SHOOTER-ASSET-LIBRARY-LICENSE.txt"
+          sha256sum "$MODEL_DIR"/*.glb | tee "$PROJECT_DIR/asset-model-checksums.txt"
+          echo "Validated 6 pinned CC0 GLB assets."
 
       - name: Show build environment
         run: |
