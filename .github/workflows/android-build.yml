@@ -128,16 +128,11 @@ jobs:
           done
           echo "-- rebuild Godot global class registry and import resources --"
           "$HOME/godot/godot" --headless --path . --editor --quit 2>&1 | tee godot-scan.log
-          echo "-- parse every GDScript after class registry is ready --"
-          status=0
-          while IFS= read -r script; do
-            if ! "$HOME/godot/godot" --headless --check-only --script "$script" --path . > /tmp/check.log 2>&1; then
-              echo "::error::script failed to parse: $script"
-              cat /tmp/check.log
-              status=1
-            fi
-          done < <(find . -name '*.gd' -not -path './.git/*')
-          exit $status
+          echo "-- fail on any GDScript or autoload error from the full-project scan --"
+          if grep -E "SCRIPT ERROR:|ERROR: Failed to load script|ERROR: Failed to create an autoload" godot-scan.log; then
+            echo "::error::Godot reported script or autoload errors during project scan"
+            exit 1
+          fi
 
       - name: Import project resources
         run: |
