@@ -65,7 +65,11 @@ func _equip(index: int) -> void:
 		weapons[i].visible = (i == current_index)
 	# Attach the active model to the hand bone so it follows the animation.
 	var attachment := get_node_or_null(hand_attachment_path)
-	if attachment is BoneAttachment3D and current_weapon() != null:
+	if not (attachment is Node3D):
+		var player_root := get_parent()
+		if player_root != null:
+			attachment = _find_attachment(player_root.get_node_or_null("Rig") if player_root.has_node("Rig") else player_root)
+	if attachment is Node3D and current_weapon() != null:
 		var w := current_weapon()
 		if w.get_parent() != attachment:
 			var old_parent := w.get_parent()
@@ -74,6 +78,16 @@ func _equip(index: int) -> void:
 			attachment.add_child(w)
 			w.transform = Transform3D(Basis.from_euler(Vector3(0, -90, 0)), Vector3(0, 0, 0))
 	weapon_changed.emit(current_weapon())
+
+
+func _find_attachment(node: Node) -> Node:
+	if node.name == "RightHandAttachment" and (node is BoneAttachment3D or node is Node3D):
+		return node
+	for child in node.get_children():
+		var found := _find_attachment(child)
+		if found != null:
+			return found
+	return null
 
 
 func switch_next() -> void:
