@@ -76,15 +76,27 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android platform and build tools
+        shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME"
+          # GitHub-hosted Ubuntu runners already include the Android SDK.
+          # Do not use android-actions/setup-android@v3 here: it requests the
+          # obsolete "tools" SDK package, which sdkmanager no longer provides.
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$SDK_ROOT" || { echo "::error::Android SDK not found at $SDK_ROOT"; exit 1; }
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER" || { echo "::error::sdkmanager not found under $SDK_ROOT/cmdline-tools"; find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager; exit 1; }
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "Using SDK: $SDK_ROOT"
+          echo "Using sdkmanager: $SDKMANAGER"
+          # Process substitution avoids the SIGPIPE/pipefail issue from yes | sdkmanager.
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses < <(yes)
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          test -d "$SDK_ROOT/platforms/android-34"
+          test -d "$SDK_ROOT/build-tools/34.0.0"
+          ls -la "$SDK_ROOT"
 
       - name: Configure Godot Android editor settings
         run: |
