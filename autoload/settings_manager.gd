@@ -42,7 +42,7 @@ const PRESETS := {
 }
 
 var language: String = "ar"
-var graphics_preset: String = "medium"
+var graphics_preset: String = "low"
 var sensitivity: float = 1.0
 var scope_sensitivity: float = 0.55
 var invert_y: bool = false
@@ -56,7 +56,7 @@ func _ready() -> void:
 
 func load_settings() -> void:
 	language = String(SaveManager.get_value("settings", "language", "ar"))
-	graphics_preset = String(SaveManager.get_value("settings", "graphics_preset", "medium"))
+	graphics_preset = String(SaveManager.get_value("settings", "graphics_preset", "low"))
 	sensitivity = float(SaveManager.get_value("settings", "sensitivity", 1.0))
 	scope_sensitivity = float(SaveManager.get_value("settings", "scope_sensitivity", 0.55))
 	invert_y = bool(SaveManager.get_value("settings", "invert_y", false))
