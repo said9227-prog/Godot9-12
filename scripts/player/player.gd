@@ -46,7 +46,7 @@ var _step_distance: float = 0.0
 
 func _ready() -> void:
 	if rig != null and rig.get_child_count() == 0:
-		rig.add_child(MeshFactory.build_soldier())
+		SoldierModel.attach(rig, "PlayerSoldier")
 	health = max_health
 	stamina = max_stamina
 	health_changed.emit(health, max_health)
