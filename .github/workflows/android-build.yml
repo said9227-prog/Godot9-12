@@ -8,6 +8,10 @@
 
 name: Android Build
 
+concurrency:
+  group: alawni-sniper-android-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
