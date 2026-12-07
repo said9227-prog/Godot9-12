@@ -67,6 +67,16 @@ static func scatter(map_id: String, seed_value: int = 0) -> Node3D:
 			canopies.multimesh.set_instance_transform(i, Transform3D(basis, pos + Vector3.UP * 5.2))
 		root.add_child(trunks)
 		root.add_child(canopies)
+	# A small curated set of real CC0 GLB props adds visual quality without
+	# loading the full 3,300-model catalog into phone memory.
+	if map_id in ["forest", "snow", "base"]:
+		for i in 8:
+			var tree_pos := Vector3(rng.randf_range(-110, 110), 0.0, rng.randf_range(-110, 110))
+			_add_glb(root, "res://assets/models/tree.glb", tree_pos, Vector3.ONE * rng.randf_range(2.2, 3.2), rng.randf_range(0.0, TAU))
+	for i in 5:
+		var rock_pos := Vector3(rng.randf_range(-100, 100), 0.0, rng.randf_range(-100, 100))
+		_add_glb(root, "res://assets/models/rocks.glb", rock_pos, Vector3.ONE * rng.randf_range(1.0, 1.8), rng.randf_range(0.0, TAU))
+
 	var rock_count := int(float(config["rocks"]) * density)
 	if rock_count > 0:
 		var rock_mesh := SphereMesh.new()
@@ -80,6 +90,21 @@ static func scatter(map_id: String, seed_value: int = 0) -> Node3D:
 			rocks.multimesh.set_instance_transform(i, Transform3D(basis, pos))
 		root.add_child(rocks)
 	return root
+
+
+static func _add_glb(root: Node3D, path: String, pos: Vector3, model_scale: Vector3, yaw: float = 0.0) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		return
+	instance.position = pos
+	instance.scale = model_scale
+	instance.rotation.y = yaw
+	root.add_child(instance)
 
 
 static func _batch(node_name: String, mesh: Mesh, material: Material, count: int) -> MultiMeshInstance3D:
@@ -113,6 +138,8 @@ static func build_structures(map_id: String) -> Node3D:
 	rng.seed = map_id.hash() + 7
 	match map_id:
 		"city":
+			_add_glb(root, "res://assets/models/building.glb", Vector3(-28, 0, -20), Vector3.ONE * 7.0)
+			_add_glb(root, "res://assets/models/truck.glb", Vector3(18, 0, 6), Vector3.ONE * 2.0, deg_to_rad(90.0))
 			for i in 14:
 				var building := MeshFactory.build_building(rng.randf_range(10, 18), rng.randf_range(9, 15), rng.randi_range(2, 7))
 				building.position = Vector3(float(i % 5) * 34.0 - 68.0, 0, float(i / 5) * 38.0 - 38.0)
