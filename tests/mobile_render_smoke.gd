@@ -24,5 +24,47 @@ func _ready() -> void:
 		push_error("MOBILE_RENDER_SMOKE_FAIL: terrain or WorldEnvironment missing")
 		get_tree().quit(1)
 		return
-	print("MOBILE_RENDER_SMOKE_PASS: active camera, eye-height view, terrain and environment are present.")
+
+	var visual := player.get_node_or_null("Rig/PlayerSoldier")
+	if visual == null:
+		push_error("MOBILE_RENDER_SMOKE_FAIL: imported PlayerSoldier visual is missing")
+		get_tree().quit(1)
+		return
+	var skeleton := _find_skeleton(visual)
+	if skeleton == null or skeleton.find_bone("WeaponR") < 0:
+		push_error("MOBILE_RENDER_SMOKE_FAIL: humanoid skeleton or WeaponR socket bone missing")
+		get_tree().quit(1)
+		return
+	var anim := _find_animation_player(visual)
+	if anim == null or anim.get_animation_list().size() < 20:
+		push_error("MOBILE_RENDER_SMOKE_FAIL: soldier animation library is missing/incomplete")
+		get_tree().quit(1)
+		return
+	var weapon_manager := player.get_node("WeaponManager")
+	var weapon := weapon_manager.current_weapon()
+	if weapon == null or weapon.get_parent().name != "RightHandAttachment":
+		push_error("MOBILE_RENDER_SMOKE_FAIL: weapon is not parented to the right-hand socket")
+		get_tree().quit(1)
+		return
+	print("MOBILE_RENDER_SMOKE_PASS: camera, map, animated humanoid, WeaponR socket and hand-mounted weapon verified.")
 	get_tree().quit(0)
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
