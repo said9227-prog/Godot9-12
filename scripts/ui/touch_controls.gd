@@ -168,7 +168,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x < size.x * 0.42 and event.position.y > size.y * 0.35 and _joystick_touch_id == -1:
+			if event.position.x < size.x * 0.42 and event.position.y > size.y * 0.35 and _joystick_touch_id == -1 and not _touch_over_button(event.position):
 				_joystick_touch_id = event.index
 				joystick_base.position = event.position - Vector2(100, 100)
 				joystick_knob.position = event.position - Vector2(44, 44)
