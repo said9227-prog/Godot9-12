@@ -40,13 +40,16 @@ var is_aiming: bool = false
 var is_scoped: bool = false
 var move_input: Vector2 = Vector2.ZERO
 var alive: bool = true
+var soldier_visual: Node3D
 var _camera_basis: Basis = Basis.IDENTITY
 var _step_distance: float = 0.0
 
 
 func _ready() -> void:
 	if rig != null and rig.get_child_count() == 0:
-		SoldierModel.attach(rig, "PlayerSoldier")
+		soldier_visual = SoldierModel.attach(rig, "PlayerSoldier")
+	else:
+		soldier_visual = rig.get_node_or_null("PlayerSoldier") as Node3D
 	health = max_health
 	stamina = max_stamina
 	health_changed.emit(health, max_health)
@@ -63,6 +66,7 @@ func _physics_process(delta: float) -> void:
 	_apply_horizontal_motion(delta)
 	_update_footsteps(delta)
 	move_and_slide()
+	_update_soldier_animation()
 
 
 func _read_movement_input() -> void:
@@ -100,9 +104,29 @@ func _apply_stance_shape() -> void:
 		capsule.radius = 0.32 if stance != Stance.PRONE else 0.38
 		collision.shape = capsule
 	collision.position.y = height * 0.5
-	if rig != null:
-		var target_scale := clampf(height / 1.8, 0.3, 1.0)
-		rig.scale = rig.scale.lerp(Vector3(target_scale, target_scale, target_scale), 1.0)
+	# Keep the skeleton at its authored scale; crouch/prone is animated, not scaled.
+
+
+
+func _update_soldier_animation() -> void:
+	if soldier_visual == null:
+		return
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var state := "idle"
+	if is_scoped or is_aiming:
+		state = "aim_walk" if horizontal_speed > 0.25 else "aim"
+	elif stance == Stance.CROUCH or stance == Stance.PRONE:
+		state = "crouch"
+	elif stance == Stance.RUN:
+		state = "run"
+	elif horizontal_speed > 0.25:
+		state = "walk"
+	SoldierModel.play_state(soldier_visual, state)
+
+
+func play_soldier_action(action: String) -> void:
+	if soldier_visual != null:
+		SoldierModel.play_state(soldier_visual, action)
 
 
 func _apply_gravity(delta: float) -> void:
