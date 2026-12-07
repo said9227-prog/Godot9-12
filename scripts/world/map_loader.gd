@@ -34,7 +34,7 @@ func _build_world() -> void:
 	var sun: DirectionalLight3D = DAY_NIGHT_SCRIPT.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.shadow_enabled = SettingsManager.shadow_quality() > 0
+	sun.shadow_enabled = SettingsManager.shadow_quality() > 0 and SettingsManager.graphics_preset != "low"
 	sun.directional_shadow_max_distance = SettingsManager.draw_distance() * 0.5
 	add_child(sun)
 
@@ -82,10 +82,21 @@ func _spawn_player() -> void:
 	player.add_to_group("player")
 	var active_camera := player.get_node_or_null("CameraRig/SpringArm/Camera") as Camera3D
 	if active_camera != null:
+		var camera_rig := player.get_node("CameraRig") as Node3D
+		camera_rig.position.y = 1.55
+		camera_rig.global_position = player.global_position + Vector3.UP * 1.55
+		active_camera.near = 0.08
+		active_camera.far = 420.0
 		active_camera.make_current()
 		active_camera.current = true
 	else:
-		push_error("MapLoader: player camera node is missing; 3D view cannot render.")
+		push_error("MapLoader: player camera node is missing; creating emergency camera.")
+		var fallback := Camera3D.new()
+		fallback.name = "EmergencyCamera"
+		fallback.position = player.global_position + Vector3(0, 3.0, 7.0)
+		fallback.look_at(player.global_position + Vector3.UP * 1.4, Vector3.UP)
+		add_child(fallback)
+		fallback.current = true
 
 
 func _spawn_enemies() -> void:
