@@ -26,9 +26,13 @@ var _patrol_points: Array[Vector3] = []
 var _patrol_index: int = 0
 var _search_timer: float = 0.0
 var _alive: bool = true
+@onready var rig: Node3D = $Rig
 
 
 func _ready() -> void:
+	# The original enemy scene had collision and a floating label but no rendered soldier.
+	if rig != null and rig.get_child_count() == 0:
+		rig.add_child(MeshFactory.build_soldier())
 	stats = _load_stats()
 	max_health = float(stats.get("health", 100))
 	health = max_health
