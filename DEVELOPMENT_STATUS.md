@@ -3,17 +3,17 @@
 Last updated: package build 1.0.0. This file is a truthful engineering log. Nothing
 here is claimed as finished unless it is implemented in the files listed.
 
-## Latest verified CI build
+## Current black-screen repair candidate
 
-- GitHub Actions run: https://github.com/said9227-prog/Godot9-12/actions/runs/47823074430
-- Commit: `ef2028a194108f28b9b5744f0f2aa926d2d23071`
-- Godot project scan + resource import: **passed**
-- Headless test suite: **90 passed, 0 failed**
-- Android APK export + file verification + artifact upload: **passed**
-- Downloaded pinned rigged Quaternius CC0 GLB; size/header checked and SHA-256 recorded in `model-asset.log`
-- APK artifact: `alawni-sniper-apk` (about 25 MB); build logs: `alawni-sniper-build-logs`
+- Android renderer switched to GL Compatibility / OpenGL ES 3.0 instead of Vulkan Mobile. Godot documents Compatibility as the broadest renderer for older/low-end mobile devices; mobile Vulkan + MSAA has also caused black 3D viewports on older Android drivers.
+- 3D MSAA and screen-space AA disabled; occlusion culling disabled for a conservative device profile.
+- Player camera is raised to eye level and now follows the player at eye height instead of converging to the feet.
+- World background changed to a simple color + constant ambient light; fog and procedural sky shader disabled for the compatibility path.
+- Emergency camera is created if the player camera node is missing.
+- CI downloads six pinned, small CC0 GLBs (sniper, pistol, tree, rocks, city building, truck) plus the rigged Quaternius soldier; only these selected models are packaged.
+- Added `tests/mobile_render_smoke.tscn` to boot the forest map and assert a current camera, player, terrain and world environment exist.
 
-**The game has not been physically tested on the user's Android handset.** A successful CI export proves the APK was produced and static/headless checks passed; it does not prove visual rendering or touch behavior on every device.
+The earlier CI success did not test the handset's GPU. This candidate must pass the new smoke test and Android export; even then, only a physical-device test can confirm the black screen is gone on the user's exact device.
 
 ## Implemented and working
 
