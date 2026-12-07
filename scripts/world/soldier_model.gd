@@ -129,11 +129,11 @@ static func _find_clip(player: AnimationPlayer, candidates: Array[String]) -> St
 	for animation_name in player.get_animation_list():
 		names.append(animation_name)
 	for library_name in player.get_animation_library_list():
-		var library := player.get_animation_library(library_name)
+		var library: AnimationLibrary = player.get_animation_library(library_name)
 		if library == null:
 			continue
 		for animation_name in library.get_animation_list():
-			var full_name := str(library_name) + "/" + animation_name if library_name != &"" else animation_name
+			var full_name: String = str(library_name) + "/" + str(animation_name) if library_name != &"" else str(animation_name)
 			if not names.has(full_name):
 				names.append(full_name)
 	for candidate in candidates:
