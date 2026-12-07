@@ -75,7 +75,7 @@ func _fire() -> void:
 		return
 	if weapon_manager.is_reloading():
 		return
-	var result := weapon_manager.fire(_aim_point(), player)
+	var result: Dictionary = weapon_manager.fire(_aim_point(), player)
 	if not result.is_empty():
 		_fire_cooldown = 0.12
 		if camera_rig.has_method("shake"):
