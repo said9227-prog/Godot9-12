@@ -22,6 +22,7 @@ var joystick_knob: Control
 var _joystick_touch_id: int = -1
 var _look_touch_id: int = -1
 var _joystick_vector: Vector2 = Vector2.ZERO
+var _buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -29,7 +30,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_build_joystick()
 	_build_buttons()
-	_apply_safe_area()
+	_layout_controls()
+	get_viewport().size_changed.connect(_layout_controls)
 
 
 func _apply_safe_area() -> void:
@@ -64,7 +66,27 @@ func _build_buttons() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_font_size_override("font_size", 30)
 		button.modulate = Color(1, 1, 1, 0.82)
-		match String(def["anchor"]):
+		button.set_meta("layout_anchor", String(def["anchor"]))
+		_buttons.append(button)
+
+		var action := String(def["action"])
+		button.button_down.connect(func(): _on_button(action, true))
+		button.button_up.connect(func(): _on_button(action, false))
+		add_child(button)
+
+
+func _layout_controls() -> void:
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	size = viewport_size
+	if joystick_base != null:
+		joystick_base.position = Vector2(64, size.y - 300)
+		if joystick_knob != null and _joystick_touch_id == -1:
+			joystick_knob.position = joystick_base.position + Vector2(56, 56)
+	for button in _buttons:
+		var anchor := String(button.get_meta("layout_anchor", ""))
+		match anchor:
 			"right_low": button.position = Vector2(size.x - 190, size.y - 190)
 			"right_mid": button.position = Vector2(size.x - 210, size.y - 330)
 			"right_up": button.position = Vector2(size.x - 210, size.y - 470)
@@ -73,10 +95,6 @@ func _build_buttons() -> void:
 			"left_up2": button.position = Vector2(430, size.y - 190)
 			"left_mid": button.position = Vector2(320, size.y - 310)
 			"top_center": button.position = Vector2(size.x * 0.5 - 36, 20)
-		var action := String(def["action"])
-		button.button_down.connect(func(): _on_button(action, true))
-		button.button_up.connect(func(): _on_button(action, false))
-		add_child(button)
 
 
 func _on_button(action: String, pressed: bool) -> void:
