@@ -20,7 +20,8 @@ var player: CharacterBody3D
 func _ready() -> void:
 	Game.current_map_id = map_id
 	_build_world()
-	_build_navigation()
+	# Navigation baking is intentionally deferred/disabled on mobile: the maps
+	# use lightweight direct steering and must not stall scene startup.
 	_spawn_player()
 	_spawn_enemies()
 	_spawn_zones()
@@ -76,9 +77,15 @@ func _build_navigation() -> void:
 
 func _spawn_player() -> void:
 	player = preload("res://scenes/player.tscn").instantiate()
-	player.position = spawn_position
+	player.position = Vector3(spawn_position.x, 1.0, spawn_position.z)
 	add_child(player)
 	player.add_to_group("player")
+	var active_camera := player.get_node_or_null("CameraRig/SpringArm/Camera") as Camera3D
+	if active_camera != null:
+		active_camera.make_current()
+		active_camera.current = true
+	else:
+		push_error("MapLoader: player camera node is missing; 3D view cannot render.")
 
 
 func _spawn_enemies() -> void:
@@ -91,7 +98,7 @@ func _spawn_enemies() -> void:
 			break
 		var enemy := enemy_scene.instantiate()
 		enemy.enemy_type = enemy_types[i % enemy_types.size()]
-		enemy.position = Vector3(rng.randf_range(-90, 90), 2.0, rng.randf_range(-90, 20))
+		enemy.position = Vector3(rng.randf_range(-90, 90), 1.0, rng.randf_range(-90, 20))
 		add_child(enemy)
 		spawned += 1
 	Game.active_enemies = spawned
