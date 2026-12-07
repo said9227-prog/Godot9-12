@@ -130,7 +130,7 @@ static func build_sniper_rifle(weapon_id: String = "m24") -> Node3D:
 	barrel.top_radius = 0.018
 	barrel.bottom_radius = 0.024
 	barrel.height = 0.72
-	_part(root, barrel, body_mat, Transform3D(Basis.from_euler(Vector3(Math.PI * 0.5, 0, 0)), Vector3(0, 0.01, -0.95)), "Barrel")
+	_part(root, barrel, body_mat, Transform3D(Basis.from_euler(Vector3(PI * 0.5, 0, 0)), Vector3(0, 0.01, -0.95)), "Barrel")
 
 	var stock := BoxMesh.new()
 	stock.size = Vector3(0.06, 0.16, 0.42)
@@ -140,12 +140,12 @@ static func build_sniper_rifle(weapon_id: String = "m24") -> Node3D:
 	scope_body.top_radius = 0.032
 	scope_body.bottom_radius = 0.032
 	scope_body.height = 0.3
-	_part(root, scope_body, body_mat, Transform3D(Basis.from_euler(Vector3(Math.PI * 0.5, 0, 0)), Vector3(0, 0.12, -0.32)), "Scope")
+	_part(root, scope_body, body_mat, Transform3D(Basis.from_euler(Vector3(PI * 0.5, 0, 0)), Vector3(0, 0.12, -0.32)), "Scope")
 	var lens := CylinderMesh.new()
 	lens.top_radius = 0.03
 	lens.bottom_radius = 0.03
 	lens.height = 0.01
-	_part(root, lens, material("gunmetal", 0.1, 0.9), Transform3D(Basis.from_euler(Vector3(Math.PI * 0.5, 0, 0)), Vector3(0, 0.12, -0.47)), "Objective")
+	_part(root, lens, material("gunmetal", 0.1, 0.9), Transform3D(Basis.from_euler(Vector3(PI * 0.5, 0, 0)), Vector3(0, 0.12, -0.47)), "Objective")
 
 	var magazine := BoxMesh.new()
 	magazine.size = Vector3(0.05, 0.14, 0.12)
@@ -155,7 +155,7 @@ static func build_sniper_rifle(weapon_id: String = "m24") -> Node3D:
 	bolt.top_radius = 0.012
 	bolt.bottom_radius = 0.012
 	bolt.height = 0.14
-	_part(root, bolt, body_mat, Transform3D(Basis.from_euler(Vector3(0, 0, Math.PI * 0.5)), Vector3(0.07, 0.04, -0.18)), "Bolt")
+	_part(root, bolt, body_mat, Transform3D(Basis.from_euler(Vector3(0, 0, PI * 0.5)), Vector3(0.07, 0.04, -0.18)), "Bolt")
 
 	var bipod := CylinderMesh.new()
 	bipod.top_radius = 0.01
