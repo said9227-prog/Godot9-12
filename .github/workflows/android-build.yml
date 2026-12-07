@@ -190,6 +190,13 @@ jobs:
           cd "$PROJECT_DIR"
           "$HOME/godot/godot" --headless --path . res://tests/run_tests.tscn 2>&1 | tee godot-tests.log
 
+      - name: Run mobile map and camera smoke test
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          "$HOME/godot/godot" --headless --path . res://tests/mobile_render_smoke.tscn 2>&1 | tee godot-mobile-smoke.log
+          grep -q "MOBILE_RENDER_SMOKE_PASS" godot-mobile-smoke.log
+
       - name: Export Android APK
         run: |
           set -euo pipefail
