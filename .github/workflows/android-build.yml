@@ -38,6 +38,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Resolve absolute project directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_ABS="$(cd "$PROJECT_DIR" && pwd)"
+          echo "PROJECT_DIR=$PROJECT_ABS" >> "$GITHUB_ENV"
+          echo "Resolved project directory: $PROJECT_ABS"
+
       - name: Download pinned CC0 rigged soldier model
         shell: bash
         run: |
@@ -62,6 +70,8 @@ jobs:
           set -euo pipefail
           GENERATOR_DIR="$RUNNER_TEMP/ara-3d-gen"
           OUT_DIR="$RUNNER_TEMP/ara-soldier-export"
+          echo "Project directory: $PROJECT_DIR"
+          test -f "$PROJECT_DIR/project.godot"
           git clone --filter=blob:none --no-checkout https://github.com/TuriaArt/3d-gen-TU.git "$GENERATOR_DIR"
           git -C "$GENERATOR_DIR" checkout 3d78dcad462feeeb64db7fe667a7c34105a10a45
           cd "$GENERATOR_DIR"
@@ -240,9 +250,9 @@ jobs:
             echo "found $f"
           done
           echo "-- first editor pass: build the global class registry --"
-          "$HOME/godot/godot" --headless --path . --editor --quit 2>&1 | tee godot-scan-first.log
+          timeout 180s "$HOME/godot/godot" --headless --path . --editor --quit 2>&1 | tee godot-scan-first.log
           echo "-- second editor pass: validate after registry and autoload initialization --"
-          "$HOME/godot/godot" --headless --path . --editor --quit 2>&1 | tee godot-scan.log
+          timeout 180s "$HOME/godot/godot" --headless --path . --editor --quit 2>&1 | tee godot-scan.log
           echo "-- fail on script or autoload errors from the validation pass --"
           if grep -E "SCRIPT ERROR:|ERROR: Failed to load script|ERROR: Failed to create an autoload" godot-scan.log; then
             echo "::error::Godot reported script or autoload errors during project scan"
@@ -253,20 +263,20 @@ jobs:
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
-          "$HOME/godot/godot" --headless --path . --import 2>&1 | tee godot-import.log
+          timeout 180s "$HOME/godot/godot" --headless --path . --import 2>&1 | tee godot-import.log
           test -d .godot/imported || echo "::warning::no .godot/imported directory after import"
 
       - name: Run headless test suite
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
-          "$HOME/godot/godot" --headless --path . res://tests/run_tests.tscn 2>&1 | tee godot-tests.log
+          timeout 180s "$HOME/godot/godot" --headless --path . res://tests/run_tests.tscn 2>&1 | tee godot-tests.log
 
       - name: Run mobile map and camera smoke test
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
-          "$HOME/godot/godot" --headless --path . res://tests/mobile_render_smoke.tscn 2>&1 | tee godot-mobile-smoke.log
+          timeout 180s "$HOME/godot/godot" --headless --path . res://tests/mobile_render_smoke.tscn 2>&1 | tee godot-mobile-smoke.log
           grep -q "MOBILE_RENDER_SMOKE_PASS" godot-mobile-smoke.log
 
       - name: Export Android APK
@@ -278,7 +288,7 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
           test -s "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" || { echo "::error::debug keystore was not generated"; exit 1; }
-          "$HOME/godot/godot" --headless --path . --export-debug "Android" "builds/${EXPORT_NAME}.apk" 2>&1 | tee godot-export.log
+          timeout 900s "$HOME/godot/godot" --headless --path . --export-debug "Android" "builds/${EXPORT_NAME}.apk" 2>&1 | tee godot-export.log
 
       - name: Verify APK exists
         run: |
