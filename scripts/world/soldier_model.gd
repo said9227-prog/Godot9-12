@@ -125,7 +125,17 @@ static func _find_animation_player(node: Node) -> AnimationPlayer:
 
 
 static func _find_clip(player: AnimationPlayer, candidates: Array[String]) -> String:
-	var names := player.get_animation_list()
+	var names: Array[String] = []
+	for animation_name in player.get_animation_list():
+		names.append(animation_name)
+	for library_name in player.get_animation_library_list():
+		var library := player.get_animation_library(library_name)
+		if library == null:
+			continue
+		for animation_name in library.get_animation_list():
+			var full_name := str(library_name) + "/" + animation_name if library_name != &"" else animation_name
+			if not names.has(full_name):
+				names.append(full_name)
 	for candidate in candidates:
 		var needle := candidate.to_lower().replace(" ", "").replace("_", "").replace("-", "")
 		for clip_name in names:
