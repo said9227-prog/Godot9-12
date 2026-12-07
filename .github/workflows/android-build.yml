@@ -154,7 +154,11 @@ jobs:
           set -euo pipefail
           cd "$PROJECT_DIR"
           mkdir -p builds
-          "$HOME/godot/godot" --headless --path . --export-release "Android" "builds/${EXPORT_NAME}.apk" 2>&1 | tee godot-export.log
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+          test -s "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" || { echo "::error::debug keystore was not generated"; exit 1; }
+          "$HOME/godot/godot" --headless --path . --export-debug "Android" "builds/${EXPORT_NAME}.apk" 2>&1 | tee godot-export.log
 
       - name: Verify APK exists
         run: |
