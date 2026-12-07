@@ -45,8 +45,15 @@ func _ready() -> void:
 		push_error("MOBILE_RENDER_SMOKE_FAIL: imported soldier AnimationPlayer is missing")
 		get_tree().quit(1)
 		return
-	var animation_names := anim.get_animation_list()
-	print("SOLDIER_ANIMATION_DIAGNOSTIC: scene=", visual.scene_file_path, " clips=", animation_names.size(), " names=", animation_names)
+	var animation_names: Array[String] = []
+	for animation_name in anim.get_animation_list():
+		animation_names.append(animation_name)
+	for library_name in anim.get_animation_library_list():
+		var library := anim.get_animation_library(library_name)
+		if library != null:
+			for animation_name in library.get_animation_list():
+				animation_names.append(str(library_name) + "/" + animation_name)
+	print("SOLDIER_ANIMATION_DIAGNOSTIC: scene=", visual.scene_file_path, " libraries=", anim.get_animation_library_list(), " clips=", animation_names.size(), " names=", animation_names)
 	if animation_names.is_empty():
 		push_error("MOBILE_RENDER_SMOKE_FAIL: imported soldier has no animation clips")
 		get_tree().quit(1)
