@@ -11,7 +11,7 @@ config/description="Offline 3D military sniper shooter for Android. Single playe
 config/version="1.0.0"
 run/main_scene="res://scenes/main_menu.tscn"
 run/low_processor_mode=false
-config/features=PackedStringArray("4.3", "Forward Plus", "Mobile")
+config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [audio]
@@ -142,14 +142,14 @@ interact={
 
 [rendering]
 
-renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 textures/default_filters/anisotropic_filtering_level=2
 environment/defaults/default_clear_color=Color(0.42, 0.44, 0.38, 1)
-anti_aliasing/quality/msaa_3d=1
-anti_aliasing/quality/screen_space_aa=1
-occlusion_culling/use_occlusion_culling=true
+anti_aliasing/quality/msaa_3d=0
+anti_aliasing/quality/screen_space_aa=0
+occlusion_culling/use_occlusion_culling=false
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1
 lights_and_shadows/positional_shadow/atlas_size=1024
 rendering_device/vulkan/max_descriptors_per_pool=64
