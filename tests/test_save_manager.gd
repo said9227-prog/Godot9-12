@@ -27,7 +27,7 @@ func run() -> Dictionary:
 
 	# Corrupted save must not crash the loader and must fall back safely.
 	var file := FileAccess.open(SaveScript.SAVE_PATH, FileAccess.WRITE)
-	file.store_string("this is not a valid config file \x00\x01{{{")
+	file.store_string("this is not a valid config file {{{")
 	file.close()
 	var corrupted: Node = SaveScript.new()
 	get_tree().root.add_child(corrupted)
