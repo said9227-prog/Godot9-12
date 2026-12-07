@@ -3,24 +3,17 @@
 Last updated: package build 1.0.0. This file is a truthful engineering log. Nothing
 here is claimed as finished unless it is implemented in the files listed.
 
-## Validation performed for this package
+## Latest verified CI build
 
-| Check | Method | Result |
-|---|---|---|
-| `project.godot` present at project root | static file check | done |
-| main scene `res://scenes/main_menu.tscn` exists | static file check | done |
-| all `autoload` scripts exist and parse | static reference check | done |
-| every `res://` path referenced by `.gd` / `.tscn` resolves to a real file | static cross-reference scan | done |
-| `data/*.json` parse as valid JSON | `json.load` | done |
-| `.github/workflows/android-build.yml` valid YAML | YAML parser | done |
-| GDScript syntax / type checking | **not run** | Godot is not installed in the packaging environment |
-| headless test suite (`tests/run_tests.tscn`) | **not run** | requires a Godot binary; run it after extraction |
-| Android APK export | **not run** | requires the GitHub Actions runner (or a local Android SDK) |
+- GitHub Actions run: https://github.com/said9227-prog/Godot9-12/actions/runs/47823074430
+- Commit: `ef2028a194108f28b9b5744f0f2aa926d2d23071`
+- Godot project scan + resource import: **passed**
+- Headless test suite: **90 passed, 0 failed**
+- Android APK export + file verification + artifact upload: **passed**
+- Downloaded pinned rigged Quaternius CC0 GLB; size/header checked and SHA-256 recorded in `model-asset.log`
+- APK artifact: `alawni-sniper-apk` (about 25 MB); build logs: `alawni-sniper-build-logs`
 
-**Runtime validation was not performed.** No APK has been built by this package.
-The GitHub Actions workflow is provided so the build happens on a GitHub-hosted
-runner where Godot 4, the export templates, JDK 17 and the Android SDK are
-installed. Do not treat a green file listing as a successful build.
+**The game has not been physically tested on the user's Android handset.** A successful CI export proves the APK was produced and static/headless checks passed; it does not prove visual rendering or touch behavior on every device.
 
 ## Implemented and working
 
@@ -68,18 +61,13 @@ installed. Do not treat a green file listing as a successful build.
 * **Tests** — `tests/run_tests.gd` + 3 suites (weapon data, missions, save
   manager) with real assertions.
 
-## Placeholder assets (honest disclosure)
+## Asset status (transparent)
 
-* **3D models** — the soldier, rifles and all props are procedural primitive
-  meshes from `scripts/world/mesh_factory.gd`. They are placeholders. The rigging
-  contract (Skeleton3D + `RightHandAttachment`) is real and ready for
-  `assets/models/soldier.glb`. See `assets/models/README.md`.
-* **Audio** — the `.wav` files in `assets/audio/` are synthesised by script
-  (noise bursts / sweeps), not recordings. See `assets/audio/README.md`.
-* **Textures** — runtime `StandardMaterial3D` colours only. See
-  `assets/textures/README.md`.
-* **Fonts** — no bundled Arabic font; add `assets/fonts/NotoSansArabic-*.ttf`
-  for full glyph coverage. See `assets/fonts/README.md`.
+* **Player and enemy character:** the APK now packages a real, rigged Quaternius Universal Base Characters GLB under CC0 1.0. GitHub Actions fetches the source at a pinned revision, validates its GLB header/size, records SHA-256, and imports it before export. The same cached imported resource is instanced for the player and enemy units. A visible procedural fallback remains for offline editor builds.
+* **Rifles and environment props:** still generated from optimized meshes in `scripts/world/mesh_factory.gd`; these are not represented as downloaded final art. Vegetation and rocks are batched with MultiMesh for mobile draw-call reduction.
+* **Audio** — synthesized effects, not recorded samples.
+* **Textures** — currently mostly material colors; final high-resolution environment texture pack remains future art work.
+* **Fonts** — no bundled Arabic font; a dedicated Arabic font can be added for consistent glyph shaping on all devices. See `assets/fonts/README.md`.
 
 ## Known code-level risks to verify in the editor
 
