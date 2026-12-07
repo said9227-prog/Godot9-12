@@ -89,3 +89,6 @@ The earlier CI success did not test the handset's GPU. This candidate must pass 
 * Occlusion baking per map (`OccluderInstance3D`) — currently only frustum
   culling and the fog/draw-distance budget are applied.
 * Localisation for mission narration voice-over.
+
+
+Build validation trigger: Android CI must execute `tests/mobile_render_smoke.tscn` before APK export; the latest black-screen repair is not approved for release until that workflow is green.
