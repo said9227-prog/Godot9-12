@@ -67,6 +67,10 @@ func _build_buttons() -> void:
 		button.add_theme_font_size_override("font_size", 30)
 		button.modulate = Color(1, 1, 1, 0.82)
 		button.set_meta("layout_anchor", String(def["anchor"]))
+		button.set_meta("base_size", def["size"])
+		button.add_theme_stylebox_override("normal", _button_style(Color(0.07, 0.10, 0.08, 0.78), Color(0.55, 0.62, 0.43, 0.9)))
+		button.add_theme_stylebox_override("pressed", _button_style(Color(0.30, 0.38, 0.20, 0.92), Color(0.90, 0.78, 0.35, 1.0)))
+		button.add_theme_stylebox_override("hover", _button_style(Color(0.16, 0.22, 0.13, 0.88), Color(0.70, 0.78, 0.48, 1.0)))
 		_buttons.append(button)
 
 		var action := String(def["action"])
