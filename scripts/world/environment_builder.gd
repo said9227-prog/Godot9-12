@@ -19,43 +19,25 @@ static func biome(map_id: String) -> Dictionary:
 
 
 static func build_terrain(map_id: String, size: float = 320.0) -> MeshInstance3D:
+	# Use a stable, flat mobile terrain mesh. The previous displaced 128x128
+	# heightfield could place the player below/inside the surface at spawn.
 	var config := biome(map_id)
-	var noise := FastNoiseLite.new()
-	noise.seed = map_id.hash()
-	noise.noise_type = FastNoiseLite.TYPE_PERLIN
-	noise.frequency = 0.0038
-	noise.fractal_octaves = 4
-
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(size, size)
-	plane.subdivide_width = 128
-	plane.subdivide_depth = 128
-
-	var surface := SurfaceTool.new()
-	surface.create_from(plane, 0)
-	var arrays := surface.commit_to_arrays()
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var amplitude := float(config["amplitude"])
-	for i in vertices.size():
-		var vertex := vertices[i]
-		var falloff := clampf(1.0 - (Vector2(vertex.x, vertex.z).length() / (size * 0.55)), 0.0, 1.0)
-		vertex.y = noise.get_noise_2d(vertex.x, vertex.z) * amplitude * falloff
-		vertices[i] = vertex
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	plane.subdivide_width = 48
+	plane.subdivide_depth = 48
 
 	var instance := MeshInstance3D.new()
 	instance.name = "Terrain"
-	instance.mesh = mesh
+	instance.mesh = plane
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = config["ground"]
 	mat.roughness = 1.0
 	mat.metallic = 0.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	instance.material_override = mat
 	instance.create_trimesh_collision()
 	return instance
-
 
 static func scatter(map_id: String, seed_value: int = 0) -> Node3D:
 	var config := biome(map_id)
