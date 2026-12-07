@@ -126,9 +126,11 @@ jobs:
             test -e "$f" || { echo "::error::missing $f"; exit 1; }
             echo "found $f"
           done
-          echo "-- rebuild Godot global class registry and import resources --"
+          echo "-- first editor pass: build the global class registry --"
+          "$HOME/godot/godot" --headless --path . --editor --quit 2>&1 | tee godot-scan-first.log
+          echo "-- second editor pass: validate after registry and autoload initialization --"
           "$HOME/godot/godot" --headless --path . --editor --quit 2>&1 | tee godot-scan.log
-          echo "-- fail on any GDScript or autoload error from the full-project scan --"
+          echo "-- fail on script or autoload errors from the validation pass --"
           if grep -E "SCRIPT ERROR:|ERROR: Failed to load script|ERROR: Failed to create an autoload" godot-scan.log; then
             echo "::error::Godot reported script or autoload errors during project scan"
             exit 1
