@@ -31,8 +31,13 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	var skeleton := _find_skeleton(visual)
-	if skeleton == null or skeleton.find_bone("WeaponR") < 0:
-		push_error("MOBILE_RENDER_SMOKE_FAIL: humanoid skeleton or WeaponR socket bone missing")
+	if skeleton == null:
+		push_error("MOBILE_RENDER_SMOKE_FAIL: humanoid Skeleton3D is missing")
+		get_tree().quit(1)
+		return
+	var hand_socket := visual.find_child("RightHandAttachment", true, false)
+	if hand_socket == null:
+		push_error("MOBILE_RENDER_SMOKE_FAIL: right-hand attachment was not created")
 		get_tree().quit(1)
 		return
 	var anim := _find_animation_player(visual)
