@@ -27,12 +27,15 @@ var _patrol_index: int = 0
 var _search_timer: float = 0.0
 var _alive: bool = true
 @onready var rig: Node3D = $Rig
+var soldier_visual: Node3D
 
 
 func _ready() -> void:
 	# The original enemy scene had collision and a floating label but no rendered soldier.
 	if rig != null and rig.get_child_count() == 0:
-		SoldierModel.attach(rig, "EnemySoldier")
+		soldier_visual = SoldierModel.attach(rig, "EnemySoldier")
+	else:
+		soldier_visual = rig.get_node_or_null("EnemySoldier") as Node3D
 	stats = _load_stats()
 	max_health = float(stats.get("health", 100))
 	health = max_health
@@ -82,6 +85,7 @@ func _physics_process(delta: float) -> void:
 		_think()
 	_act(delta)
 	move_and_slide()
+	_update_soldier_animation()
 	if state_label != null:
 		state_label.text = fsm.state_name()
 
@@ -143,6 +147,20 @@ func _act(delta: float) -> void:
 		_:
 			velocity = Vector3.ZERO
 	velocity.y -= 18.0 * delta if not is_on_floor() else 0.0
+
+
+
+func _update_soldier_animation() -> void:
+	if soldier_visual == null:
+		return
+	var speed := Vector2(velocity.x, velocity.z).length()
+	match fsm.state:
+		EnemyStateMachine.State.COMBAT:
+			SoldierModel.play_state(soldier_visual, "aim_walk" if speed > 0.3 else "aim")
+		EnemyStateMachine.State.PATROL, EnemyStateMachine.State.INVESTIGATE, EnemyStateMachine.State.SEARCH:
+			SoldierModel.play_state(soldier_visual, "run" if speed > 3.2 else "walk")
+		_:
+			SoldierModel.play_state(soldier_visual, "idle")
 
 
 func _next_patrol_point() -> Vector3:
