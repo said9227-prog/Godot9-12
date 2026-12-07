@@ -92,3 +92,16 @@ The earlier CI success did not test the handset's GPU. This candidate must pass 
 
 
 Build validation trigger: Android CI must execute `tests/mobile_render_smoke.tscn` before APK export; the latest black-screen repair is not approved for release until that workflow is green.
+
+
+## 2026-12-07 — Animated sniper soldier / hand socket / camera control repair
+
+- Replaced the previous generic Quaternius soldier asset in the Android CI pipeline with a reproducibly generated Ara 3D Gen soldier export (pinned generator commit `3d78dcad462feeeb64db7fe667a7c34105a10a45`).
+- Export configuration: low-detail mobile mesh, 65-bone game humanoid rig, T-pose, CC0 MakeHuman character data, tactical fatigue clothing, helmet, vest and belt; includes the generator's full shooter/locomotion animation library.
+- CI validates GLB v2 structure, skinned mesh, 30+ animation clips and the `WeaponR` hand socket before Godot imports it.
+- Added runtime animation state selection for idle, walk, run, crouch, rifle aim, aiming walk, fire and reload for player/enemy soldiers.
+- Weapon attachment now waits until the player rig is created, finds the hand socket recursively, and parents the active weapon to the imported skeleton socket instead of leaving it under the player root.
+- Removed full-skeleton scaling during crouch/prone to avoid distorting the rig and socket.
+- Fixed duplicate mobile touch-look processing (ScreenDrag was being applied both by the camera and PlayerCombat), reduced look gain, and eased camera follow speed.
+- Extended the mobile smoke test to require the imported humanoid skeleton, WeaponR bone, animation library and hand-parented weapon.
+- Verification status: awaiting the new GitHub Actions run and APK export. Headless validation cannot prove final on-device visual quality; phone verification remains necessary.
