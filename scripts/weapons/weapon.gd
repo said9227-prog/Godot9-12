@@ -48,10 +48,21 @@ func _ensure_nodes() -> void:
 		add_child(AnimationPlayer.new())
 	var has_mesh := false
 	for child in get_children():
-		if child is MeshInstance3D:
+		if child is MeshInstance3D or child.name == "ImportedWeaponVisual":
 			has_mesh = true
 	if not has_mesh:
-		add_child(MeshFactory.build_sniper_rifle(data_path))
+		var imported_path := "res://assets/models/sniper.glb" if data_path in ["m24", "m40", "awm", "svd", "barrett"] else "res://assets/models/pistol.glb"
+		if ResourceLoader.exists(imported_path):
+			var packed := load(imported_path) as PackedScene
+			if packed != null:
+				var visual := packed.instantiate() as Node3D
+				if visual != null:
+					visual.name = "ImportedWeaponVisual"
+					visual.scale = Vector3.ONE * 0.42
+					visual.rotation_degrees = Vector3(0, 180, 0)
+					add_child(visual)
+		if not has_node("ImportedWeaponVisual"):
+			add_child(MeshFactory.build_sniper_rifle(data_path))
 	muzzle = get_node("Muzzle")
 	muzzle_flash = get_node("Muzzle/Flash")
 	animation_player = get_node("AnimationPlayer")
