@@ -172,7 +172,7 @@ func _input(event: InputEvent) -> void:
 				_joystick_touch_id = event.index
 				joystick_base.position = event.position - Vector2.ONE * _joystick_radius
 				joystick_knob.position = event.position - Vector2.ONE * (38.0 * _ui_scale)
-			elif event.position.x > size.x * 0.5 and _look_touch_id == -1:
+			elif event.position.x > size.x * 0.5 and _look_touch_id == -1 and not _touch_over_button(event.position):
 				_look_touch_id = event.index
 		else:
 			if event.index == _joystick_touch_id:
