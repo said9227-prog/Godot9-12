@@ -89,11 +89,11 @@ func get_preset() -> Dictionary:
 
 func apply_graphics_preset(preset: String) -> void:
 	var p: Dictionary = PRESETS.get(preset, PRESETS["medium"])
-	var window := get_window()
-	if window != null:
-		var scale := float(p["render_scale"])
-		var base := Vector2i(1504, 720)
-		window.size = Vector2i(Vector2(base) * scale) if scale < 1.0 else base
+	var scale := float(p["render_scale"])
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.scaling_3d_scale = scale
+	Engine.max_fps = 30
 	ProjectSettings.set_setting("rendering/anti_aliasing/quality/msaa_3d", int(p["msaa"]))
 	var env := get_tree().root.get_node_or_null("WorldEnvironment")
 	if env != null and env is WorldEnvironment:
