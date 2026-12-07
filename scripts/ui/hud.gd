@@ -121,7 +121,7 @@ func bind(player_node: Node3D, weapons: WeaponManager) -> void:
 		player.stamina_changed.connect(_on_stamina_changed)
 	if weapon_manager != null:
 		weapon_manager.weapon_changed.connect(_on_weapon_changed)
-		var w := weapon_manager.current_weapon()
+		var w: Weapon = weapon_manager.current_weapon()
 		if w != null:
 			w.ammo_changed.connect(_on_ammo_changed)
 			_on_weapon_changed(w)
