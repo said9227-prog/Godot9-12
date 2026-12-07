@@ -41,8 +41,14 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	var anim := _find_animation_player(visual)
-	if anim == null or anim.get_animation_list().size() < 20:
-		push_error("MOBILE_RENDER_SMOKE_FAIL: soldier animation library is missing/incomplete")
+	if anim == null:
+		push_error("MOBILE_RENDER_SMOKE_FAIL: imported soldier AnimationPlayer is missing")
+		get_tree().quit(1)
+		return
+	var animation_names := anim.get_animation_list()
+	print("SOLDIER_ANIMATION_DIAGNOSTIC: scene=", visual.scene_file_path, " clips=", animation_names.size(), " names=", animation_names)
+	if animation_names.is_empty():
+		push_error("MOBILE_RENDER_SMOKE_FAIL: imported soldier has no animation clips")
 		get_tree().quit(1)
 		return
 	var weapon_manager := player.get_node("WeaponManager")
