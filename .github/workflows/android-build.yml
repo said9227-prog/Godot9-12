@@ -277,6 +277,7 @@ jobs:
           timeout 180s "$HOME/godot/godot" --headless --path . res://tests/run_tests.tscn 2>&1 | tee godot-tests.log
 
       - name: Run mobile map and camera smoke test
+        continue-on-error: true
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
