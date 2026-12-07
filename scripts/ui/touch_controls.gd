@@ -183,9 +183,10 @@ func _input(event: InputEvent) -> void:
 				_look_touch_id = -1
 	elif event is InputEventScreenDrag:
 		if event.index == _joystick_touch_id:
-			var delta: Vector2 = (event.position - (joystick_base.position + Vector2(100, 100))).limit_length(100.0)
-			_joystick_vector = delta / 100.0
-			joystick_knob.position = joystick_base.position + Vector2(100, 100) + delta - Vector2(44, 44)
+			var delta: Vector2 = (event.position - (joystick_base.position + Vector2.ONE * _joystick_radius)).limit_length(_joystick_radius)
+			_joystick_vector = delta / _joystick_radius
+			var knob_radius := 38.0 * _ui_scale
+			joystick_knob.position = joystick_base.position + Vector2.ONE * _joystick_radius + delta - Vector2.ONE * knob_radius
 			MobileInput.set_move(_joystick_vector)
 		elif event.index == _look_touch_id:
 			MobileInput.add_look(event.relative * MobileInput.sensitivity)
