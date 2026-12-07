@@ -93,14 +93,16 @@ func _spawn_enemies() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = map_id.hash() + 11
 	var spawned := 0
-	for i in enemy_count:
-		if Game.active_enemies >= Game.MAX_ACTIVE_ENEMIES:
-			break
+	var mobile_cap := 4 if SettingsManager.graphics_preset == "low" else 6
+	var target_count := mini(enemy_count, mini(mobile_cap, Game.MAX_ACTIVE_ENEMIES))
+	for i in target_count:
 		var enemy := enemy_scene.instantiate()
 		enemy.enemy_type = enemy_types[i % enemy_types.size()]
 		enemy.position = Vector3(rng.randf_range(-90, 90), 1.0, rng.randf_range(-90, 20))
 		add_child(enemy)
 		spawned += 1
+		if i % 2 == 1:
+			await get_tree().process_frame
 	Game.active_enemies = spawned
 
 
