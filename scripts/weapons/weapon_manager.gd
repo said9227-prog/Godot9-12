@@ -6,7 +6,7 @@ extends Node3D
 signal weapon_changed(weapon: Weapon)
 signal weapon_list_changed(ids: Array)
 
-@export var hand_attachment_path: NodePath = NodePath("../../Rig/Armature/Skeleton3D/RightHandAttachment")
+@export var hand_attachment_path: NodePath = NodePath("../Rig/PlayerSoldier/Skeleton3D/RightHandAttachment")
 @export var starting_weapons: Array[String] = ["m24", "pistol"]
 
 var weapons: Array[Weapon] = []
@@ -18,7 +18,8 @@ func _ready() -> void:
 	for id in starting_weapons:
 		add_weapon(id)
 	if weapons.size() > 0:
-		_equip(0)
+		# Child _ready runs before Player creates the imported rig.
+		call_deferred("_equip", 0)
 
 
 func add_weapon(weapon_id: String) -> void:
@@ -76,12 +77,12 @@ func _equip(index: int) -> void:
 			if old_parent != null:
 				old_parent.remove_child(w)
 			attachment.add_child(w)
-			w.transform = Transform3D(Basis.from_euler(Vector3(0, -90, 0)), Vector3(0, 0, 0))
+			w.transform = Transform3D.IDENTITY
 	weapon_changed.emit(current_weapon())
 
 
 func _find_attachment(node: Node) -> Node:
-	if node.name == "RightHandAttachment" and (node is BoneAttachment3D or node is Node3D):
+	if node.name in ["RightHandAttachment", "WeaponR"] and (node is BoneAttachment3D or node is Node3D):
 		return node
 	for child in node.get_children():
 		var found := _find_attachment(child)
