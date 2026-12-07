@@ -38,7 +38,7 @@ far = 1200.0
 
 [node name="WeaponManager" type="Node3D" parent="."]
 script = ExtResource("3")
-hand_attachment_path = NodePath("../Rig/Soldier/Skeleton3D/RightHandAttachment")
+hand_attachment_path = NodePath("../Rig/PlayerSoldier/Skeleton3D/RightHandAttachment")
 
 [node name="SniperScope" type="CanvasLayer" parent="."]
 script = ExtResource("4")
