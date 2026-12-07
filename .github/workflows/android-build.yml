@@ -55,6 +55,78 @@ jobs:
           sha256sum "$MODEL_DIR/soldier.glb" | tee "$PROJECT_DIR/model-asset.log"
           echo "Pinned CC0 character asset validated ($MODEL_SIZE bytes)."
 
+      - name: Generate rigged sniper soldier with full shooter animation set
+        shell: bash
+        timeout-minutes: 22
+        run: |
+          set -euo pipefail
+          GENERATOR_DIR="$RUNNER_TEMP/ara-3d-gen"
+          OUT_DIR="$RUNNER_TEMP/ara-soldier-export"
+          git clone --filter=blob:none --no-checkout https://github.com/TuriaArt/3d-gen-TU.git "$GENERATOR_DIR"
+          git -C "$GENERATOR_DIR" checkout 3d78dcad462feeeb64db7fe667a7c34105a10a45
+          cd "$GENERATOR_DIR"
+          npm ci
+          npm run setup-assets
+          cat > soldier-params.json <<'PARAMS'
+          {
+            "name": "ALAWNI Sniper Soldier",
+            "seed": 922712,
+            "gender": 1,
+            "age": 0.55,
+            "muscle": 0.82,
+            "weight": 0.52,
+            "height": 0.56,
+            "proportions": 0.82,
+            "african": 0.3,
+            "asian": 0.1,
+            "caucasian": 0.6,
+            "hair": "buzz",
+            "facialHair": "stubble",
+            "outfit": "none",
+            "top": "fatigue_shirt",
+            "bottom": "fatigue_pants",
+            "shoes": "combat_boots",
+            "accessories": ["tactical_vest", "helmet", "belt"],
+            "detail": "low",
+            "rig": "game",
+            "faceBones": false,
+            "restPose": "T",
+            "animations": true,
+            "weapon": "none"
+          }
+          PARAMS
+          npm run export -- --params soldier-params.json --detail low --formats glb --out "$OUT_DIR"
+          GENERATED_MODEL="$(find "$OUT_DIR" -maxdepth 1 -type f -name '*.glb' -print -quit)"
+          test -n "$GENERATED_MODEL" || { echo "::error::Ara generator produced no GLB"; exit 1; }
+          MODEL_DIR="$PROJECT_DIR/assets/models"
+          mkdir -p "$MODEL_DIR"
+          cp "$GENERATED_MODEL" "$MODEL_DIR/soldier.glb"
+          cat > "$MODEL_DIR/ALAWNI-SOLDIER-ASSET-LICENSE.txt" <<'LICENSE'
+          Character base data: MakeHuman CC0 1.0.
+          Generated using Ara 3D Gen (MIT-licensed generator).
+          Exported character assets may be used in commercial and non-commercial projects without attribution.
+          Generator source: https://github.com/TuriaArt/3d-gen-TU
+          LICENSE
+          python3 - "$MODEL_DIR/soldier.glb" <<'PY'
+          import json, struct, sys
+          path = sys.argv[1]
+          data = open(path, "rb").read()
+          magic, version, length = struct.unpack_from("<4sII", data, 0)
+          assert magic == b"glTF" and version == 2 and length == len(data), "invalid GLB header"
+          chunk_len, chunk_type = struct.unpack_from("<II", data, 12)
+          assert chunk_type == 0x4E4F534A, "GLB JSON chunk missing"
+          doc = json.loads(data[20:20+chunk_len].decode("utf-8"))
+          animations = doc.get("animations", [])
+          skins = doc.get("skins", [])
+          names = [n.get("name", "") for n in doc.get("nodes", [])]
+          assert len(animations) >= 30, f"expected full animation set, got {len(animations)}"
+          assert skins, "skinned humanoid mesh is missing"
+          assert any("WeaponR" in name for name in names), "WeaponR hand socket missing"
+          print("SNIPER_SOLDIER_ASSET_PASS:", len(animations), "animations;", len(skins), "skin(s); WeaponR socket; bytes", len(data))
+          print("ANIMATIONS:", ", ".join(a.get("name", "") for a in animations))
+          PY
+          sha256sum "$MODEL_DIR/soldier.glb" | tee "$PROJECT_DIR/soldier-animation-asset.log"
+
       - name: Download curated CC0 game models
         shell: bash
         run: |
