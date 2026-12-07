@@ -9,6 +9,7 @@ extends Node3D
 @export var follow_distance: float = 3.2
 @export var shoulder_offset: Vector3 = Vector3(0.65, 0.25, 0.0)
 @export var follow_speed: float = 14.0
+@export var camera_height: float = 1.55
 
 @onready var spring_arm: SpringArm3D = $SpringArm
 @onready var camera: Camera3D = $SpringArm/Camera
@@ -65,7 +66,7 @@ func _process(delta: float) -> void:
 	if target == null:
 		return
 	# Smooth follow: the arm rotates around the player, the camera eases behind it.
-	global_position = global_position.lerp(target.global_position, clampf(follow_speed * delta, 0.0, 1.0))
+	global_position = global_position.lerp(target.global_position + Vector3.UP * camera_height, clampf(follow_speed * delta, 0.0, 1.0))
 	rotation.y = lerp_angle(rotation.y, yaw, clampf(follow_speed * delta, 0.0, 1.0))
 	spring_arm.rotation.x = lerp_angle(spring_arm.rotation.x, pitch, clampf(follow_speed * delta, 0.0, 1.0))
 
