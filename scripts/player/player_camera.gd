@@ -15,7 +15,7 @@ extends Node3D
 
 var target: Node3D
 var yaw: float = 0.0
-var pitch: float = -8.0
+var pitch: float = deg_to_rad(-8.0)
 var scoped: bool = false
 var _scope_blend: float = 0.0
 
@@ -23,6 +23,9 @@ var _scope_blend: float = 0.0
 func _ready() -> void:
 	target = get_node_or_null(target_path)
 	spring_arm.spring_length = follow_distance
+	# Explicitly activate the 3D camera; without this the HUD renders over a blank screen.
+	camera.make_current()
+	camera.current = true
 	if target is CollisionObject3D:
 		spring_arm.add_excluded_object(target.get_rid())
 	if SettingsManager != null:
