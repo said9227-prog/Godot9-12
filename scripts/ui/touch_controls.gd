@@ -75,26 +75,50 @@ func _build_buttons() -> void:
 		add_child(button)
 
 
+var _ui_scale: float = 1.0
+var _joystick_radius: float = 88.0
+
+
 func _layout_controls() -> void:
 	var viewport_size := get_viewport_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	size = viewport_size
+	_ui_scale = clampf(minf(size.x / 1504.0, size.y / 720.0), 0.62, 1.18)
+	var margin := 22.0 * _ui_scale
+	_joystick_radius = 88.0 * _ui_scale
 	if joystick_base != null:
-		joystick_base.position = Vector2(64, size.y - 300)
-		if joystick_knob != null and _joystick_touch_id == -1:
-			joystick_knob.position = joystick_base.position + Vector2(56, 56)
+		var center := Vector2(size.x * 0.15, size.y - 150.0 * _ui_scale - margin)
+		joystick_base.size = Vector2.ONE * (_joystick_radius * 2.0)
+		joystick_base.position = center - Vector2.ONE * _joystick_radius
+		if joystick_knob != null:
+			var knob_radius := 38.0 * _ui_scale
+			joystick_knob.size = Vector2.ONE * (knob_radius * 2.0)
+			if _joystick_touch_id == -1:
+				joystick_knob.position = center - Vector2.ONE * knob_radius
 	for button in _buttons:
 		var anchor := String(button.get_meta("layout_anchor", ""))
+		var base_size: Vector2 = button.get_meta("base_size", Vector2(88, 88))
+		button.size = base_size * _ui_scale
+		button.custom_minimum_size = button.size
+		button.add_theme_font_size_override("font_size", int(clampf(29.0 * _ui_scale, 20.0, 34.0)))
+		var b := button.size
 		match anchor:
-			"right_low": button.position = Vector2(size.x - 190, size.y - 190)
-			"right_mid": button.position = Vector2(size.x - 210, size.y - 330)
-			"right_up": button.position = Vector2(size.x - 210, size.y - 470)
-			"right_top": button.position = Vector2(size.x - 130, 24)
-			"left_up": button.position = Vector2(320, size.y - 190)
-			"left_up2": button.position = Vector2(430, size.y - 190)
-			"left_mid": button.position = Vector2(320, size.y - 310)
-			"top_center": button.position = Vector2(size.x * 0.5 - 36, 20)
+			"right_low": button.position = Vector2(size.x - b.x - margin, size.y - b.y - margin)
+			"right_mid": button.position = Vector2(size.x - b.x - margin, size.y - 2.0 * b.y - 2.0 * margin)
+			"right_up": button.position = Vector2(size.x - b.x - margin, size.y - 3.0 * b.y - 3.0 * margin)
+			"right_top": button.position = Vector2(size.x - b.x - margin, margin + 68.0 * _ui_scale)
+			"left_up": button.position = Vector2(size.x * 0.29, size.y - b.y - margin)
+			"left_up2": button.position = Vector2(size.x * 0.29 + b.x + 10.0 * _ui_scale, size.y - b.y - margin)
+			"left_mid": button.position = Vector2(size.x * 0.29, size.y - 2.0 * b.y - 2.0 * margin)
+			"top_center": button.position = Vector2(size.x * 0.5 - b.x * 0.5, margin)
+
+
+func _touch_over_button(point: Vector2) -> bool:
+	for button in _buttons:
+		if button.get_global_rect().has_point(point):
+			return true
+	return false
 
 
 func _on_button(action: String, pressed: bool) -> void:
