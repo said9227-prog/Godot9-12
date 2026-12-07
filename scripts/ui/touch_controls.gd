@@ -138,10 +138,28 @@ func _on_button(action: String, pressed: bool) -> void:
 		action_released.emit(action)
 
 
+func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(18)
+	style.content_margin_left = 6
+	style.content_margin_right = 6
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
+	return style
+
+
 func _make_panel(panel_size: Vector2) -> Control:
 	var panel := Panel.new()
 	panel.size = panel_size
-	panel.modulate = Color(1, 1, 1, 0.18)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.11, 0.08, 0.28)
+	style.border_color = Color(0.62, 0.68, 0.46, 0.65)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(100)
+	panel.add_theme_stylebox_override("panel", style)
 	return panel
 
 
