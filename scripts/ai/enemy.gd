@@ -32,7 +32,7 @@ var _alive: bool = true
 func _ready() -> void:
 	# The original enemy scene had collision and a floating label but no rendered soldier.
 	if rig != null and rig.get_child_count() == 0:
-		rig.add_child(MeshFactory.build_soldier())
+		SoldierModel.attach(rig, "EnemySoldier")
 	stats = _load_stats()
 	max_health = float(stats.get("health", 100))
 	health = max_health
