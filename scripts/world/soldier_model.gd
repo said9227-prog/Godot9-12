@@ -67,7 +67,7 @@ static func _find_weapon_bone(skeleton: Skeleton3D) -> String:
 	return ""
 
 
-static func play_state(visual: Node3D, state: String) -> void:
+static func play_state(visual: Node3D, state: String, force_restart: bool = false) -> void:
 	if visual == null:
 		return
 	var player := _find_animation_player(visual)
@@ -92,8 +92,10 @@ static func play_state(visual: Node3D, state: String) -> void:
 		_:
 			candidates = ["rifle idle", "idle"]
 	var clip := _find_clip(player, candidates)
-	if clip.is_empty() or player.current_animation == clip:
+	if clip.is_empty() or (player.current_animation == clip and not force_restart):
 		return
+	if force_restart:
+		player.stop()
 	player.play(clip, 0.18, 1.0)
 
 
