@@ -49,20 +49,61 @@ static func scatter(map_id: String, seed_value: int = 0) -> Node3D:
 	var half := 150.0
 
 	var tree_count := int(float(config["trees"]) * density)
-	for i in tree_count:
-		var tree := MeshFactory.build_tree(rng.randi())
-		tree.position = Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
-		tree.rotation.y = rng.randf_range(0, TAU)
-		var scale := rng.randf_range(0.75, 1.35)
-		tree.scale = Vector3(scale, scale, scale)
-		root.add_child(tree)
-
+	if tree_count > 0:
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.15
+		trunk_mesh.bottom_radius = 0.24
+		trunk_mesh.height = 5.4
+		var canopy_mesh := SphereMesh.new()
+		canopy_mesh.radius = 2.1
+		canopy_mesh.height = 3.4
+		var trunks := _batch("TreeTrunks", trunk_mesh, MeshFactory.material("wood"), tree_count)
+		var canopies := _batch("TreeCanopies", canopy_mesh, _leaf_material(map_id, rng), tree_count)
+		for i in tree_count:
+			var pos := Vector3(rng.randf_range(-half, half), 0.0, rng.randf_range(-half, half))
+			var scale := rng.randf_range(0.72, 1.22)
+			var basis := Basis.IDENTITY.scaled(Vector3.ONE * scale)
+			trunks.multimesh.set_instance_transform(i, Transform3D(basis, pos + Vector3.UP * 2.7))
+			canopies.multimesh.set_instance_transform(i, Transform3D(basis, pos + Vector3.UP * 5.2))
+		root.add_child(trunks)
+		root.add_child(canopies)
 	var rock_count := int(float(config["rocks"]) * density)
-	for i in rock_count:
-		var rock := MeshFactory.build_rock(rng.randi())
-		rock.position = Vector3(rng.randf_range(-half, half), 0, rng.randf_range(-half, half))
-		root.add_child(rock)
+	if rock_count > 0:
+		var rock_mesh := SphereMesh.new()
+		rock_mesh.radius = 1.6
+		rock_mesh.height = 1.9
+		var rocks := _batch("RockInstances", rock_mesh, MeshFactory.material("concrete", 1.0), rock_count)
+		for i in rock_count:
+			var pos := Vector3(rng.randf_range(-half, half), 0.55, rng.randf_range(-half, half))
+			var scale := Vector3(rng.randf_range(0.45, 1.4), rng.randf_range(0.35, 0.8), rng.randf_range(0.55, 1.25))
+			var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(scale)
+			rocks.multimesh.set_instance_transform(i, Transform3D(basis, pos))
+		root.add_child(rocks)
 	return root
+
+
+static func _batch(node_name: String, mesh: Mesh, material: Material, count: int) -> MultiMeshInstance3D:
+	var batch := MultiMeshInstance3D.new()
+	batch.name = node_name
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = count
+	batch.multimesh = mm
+	batch.material_override = material
+	return batch
+
+
+static func _leaf_material(map_id: String, rng: RandomNumberGenerator) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.roughness = 1.0
+	mat.albedo_color = Color(0.18, 0.31, 0.13)
+	if map_id == "snow":
+		mat.albedo_color = Color(0.18, 0.27, 0.2)
+	elif map_id == "desert":
+		mat.albedo_color = Color(0.44, 0.38, 0.22)
+	mat.albedo_color = mat.albedo_color.lerp(Color(0.28, 0.36, 0.16), rng.randf_range(0.0, 0.2))
+	return mat
 
 
 static func build_structures(map_id: String) -> Node3D:
