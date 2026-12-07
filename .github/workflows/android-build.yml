@@ -126,7 +126,9 @@ jobs:
             test -e "$f" || { echo "::error::missing $f"; exit 1; }
             echo "found $f"
           done
-          echo "-- parse every GDScript --"
+          echo "-- rebuild Godot global class registry and import resources --"
+          "$HOME/godot/godot" --headless --path . --editor --quit 2>&1 | tee godot-scan.log
+          echo "-- parse every GDScript after class registry is ready --"
           status=0
           while IFS= read -r script; do
             if ! "$HOME/godot/godot" --headless --check-only --script "$script" --path . > /tmp/check.log 2>&1; then
