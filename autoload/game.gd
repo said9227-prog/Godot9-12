@@ -116,7 +116,7 @@ func mission_time() -> float:
 func finish_mission(success: bool) -> void:
 	var reward := 0
 	if success:
-		reward = int(MissionManager.active_mission.get("reward_credits", 500)) + int(score * 0.1)
+		reward = (MissionManager.active_mission.reward_credits if MissionManager.active_mission != null else 500) + int(score * 0.1)
 		_grant_weapon_unlocks()
 	SaveManager.add_credits(reward)
 	SaveManager.record_mission_result(current_mission_id, success, score, reward)
