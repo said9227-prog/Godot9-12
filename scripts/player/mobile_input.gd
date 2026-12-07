@@ -1,4 +1,7 @@
 extends Node
+
+signal action_pressed(action: String)
+signal action_released(action: String)
 ## MobileInput (autoload)
 ## Touch input state shared between the HUD widgets and the player/camera scripts.
 ## The HUD writes into this state; gameplay code reads it. Keyboard/mouse still work.
@@ -49,6 +52,10 @@ func reset() -> void:
 
 
 func press(action: String, pressed: bool) -> void:
+	if pressed:
+		action_pressed.emit(action)
+	else:
+		action_released.emit(action)
 	match action:
 		"fire": fire_held = pressed
 		"aim": aim_held = pressed
