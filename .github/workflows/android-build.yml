@@ -37,6 +37,23 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Download pinned CC0 rigged soldier model
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL_DIR="$PROJECT_DIR/assets/models"
+          mkdir -p "$MODEL_DIR"
+          MODEL_URL="https://raw.githubusercontent.com/programasweights/avatar/a488723e3a93d73d5c562d88f8a85353c37bc721/public/assets/character.glb"
+          LICENSE_URL="https://raw.githubusercontent.com/programasweights/avatar/a488723e3a93d73d5c562d88f8a85353c37bc721/public/assets/QUATERNIUS-LICENSE.txt"
+          curl -fL --retry 5 --retry-all-errors --connect-timeout 20 --max-time 180 -o "$MODEL_DIR/soldier.glb" "$MODEL_URL"
+          curl -fL --retry 5 --retry-all-errors --connect-timeout 20 --max-time 60 -o "$MODEL_DIR/QUATERNIUS-LICENSE.txt" "$LICENSE_URL"
+          MODEL_SIZE="$(wc -c < "$MODEL_DIR/soldier.glb")"
+          test "$MODEL_SIZE" -gt 500000 || { echo "::error::GLB download is incomplete ($MODEL_SIZE bytes)"; exit 1; }
+          MAGIC="$(head -c 4 "$MODEL_DIR/soldier.glb")"
+          test "$MAGIC" = "glTF" || { echo "::error::Invalid GLB header"; exit 1; }
+          sha256sum "$MODEL_DIR/soldier.glb" | tee "$PROJECT_DIR/model-asset.log"
+          echo "Pinned CC0 character asset validated ($MODEL_SIZE bytes)."
+
       - name: Show build environment
         run: |
           echo "Godot: $GODOT_VERSION-$GODOT_FLAVOUR"
