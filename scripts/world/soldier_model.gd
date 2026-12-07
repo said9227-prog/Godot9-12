@@ -24,8 +24,14 @@ static func attach(parent: Node3D, instance_name: String = "Soldier") -> Node3D:
 			socket.bone_name = bone_name
 			skeleton.add_child(socket)
 		else:
-			push_warning("SoldierModel: no WeaponR/RightHand bone; using fallback socket.")
-			_add_fallback_socket(visual)
+			var marker := _find_named_node(visual, ["WeaponR", "RightHand", "RightHandAttachment"])
+			if marker is Node3D:
+				var socket := Node3D.new()
+				socket.name = "RightHandAttachment"
+				marker.add_child(socket)
+			else:
+				push_warning("SoldierModel: no hand bone or marker; using fallback socket.")
+				_add_fallback_socket(visual)
 	else:
 		_add_fallback_socket(visual)
 	play_state(visual, "idle")
@@ -47,6 +53,16 @@ static func _add_fallback_socket(visual: Node3D) -> void:
 	socket.name = "RightHandAttachment"
 	socket.position = Vector3(0.34, 1.08, -0.32)
 	visual.add_child(socket)
+
+
+static func _find_named_node(root: Node, names: Array[String]) -> Node:
+	if root.name in names:
+		return root
+	for child in root.get_children():
+		var found := _find_named_node(child, names)
+		if found != null:
+			return found
+	return null
 
 
 static func _find_weapon_bone(skeleton: Skeleton3D) -> String:
