@@ -10,7 +10,6 @@ func _init() -> void:
 
 func run() -> Dictionary:
 	var save: Node = SaveScript.new()
-	get_tree().root.add_child(save)
 	save.load_game()
 
 	save.set_value("progress", "credits", 1250)
@@ -19,7 +18,6 @@ func run() -> Dictionary:
 	check(FileAccess.file_exists(SaveScript.SAVE_PATH), "save file written")
 
 	var reloaded: Node = SaveScript.new()
-	get_tree().root.add_child(reloaded)
 	reloaded.load_game()
 	check_equals(int(reloaded.get_value("progress", "credits", 0)), 1250, "credits survive a reload")
 	check_equals(String(reloaded.get_value("progress", "selected_weapon", "")), "svd", "weapon selection survives a reload")
@@ -30,7 +28,6 @@ func run() -> Dictionary:
 	file.store_string("this is not a valid config file {{{")
 	file.close()
 	var corrupted: Node = SaveScript.new()
-	get_tree().root.add_child(corrupted)
 	corrupted.load_game()
 	check_equals(int(corrupted.get_value("progress", "credits", -1)), -1,
 		"corrupted save falls back to defaults instead of crashing")
@@ -42,7 +39,7 @@ func run() -> Dictionary:
 	check(defaults["settings"].has("language") and defaults["settings"].has("graphics_preset"),
 		"default settings include language and graphics preset")
 
-	save.queue_free()
-	reloaded.queue_free()
-	corrupted.queue_free()
+	save.free()
+	reloaded.free()
+	corrupted.free()
 	return result()
