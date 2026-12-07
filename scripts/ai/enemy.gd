@@ -45,6 +45,11 @@ func _ready() -> void:
 	Game.active_enemies += 1
 
 
+func _on_state_changed(_from: int, _to: int) -> void:
+	if state_label != null and fsm != null:
+		state_label.text = fsm.state_name()
+
+
 func _load_stats() -> Dictionary:
 	var file := FileAccess.open("res://data/enemies.json", FileAccess.READ)
 	if file == null:
