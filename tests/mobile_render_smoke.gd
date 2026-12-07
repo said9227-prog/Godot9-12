@@ -41,7 +41,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	var weapon_manager := player.get_node("WeaponManager")
-	var weapon := weapon_manager.current_weapon()
+	var weapon: Weapon = weapon_manager.current_weapon()
 	if weapon == null or weapon.get_parent().name != "RightHandAttachment":
 		push_error("MOBILE_RENDER_SMOKE_FAIL: weapon is not parented to the right-hand socket")
 		get_tree().quit(1)
